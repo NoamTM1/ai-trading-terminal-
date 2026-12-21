@@ -3,49 +3,106 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Trading Terminal</title>
+<title>AI Trading Terminal V2</title>
+
 <style>
 :root {
   color-scheme: dark;
   --bg: #080d19;
   --panel: #121b2e;
-  --border: #28354e;
+  --border: #293854;
   --text: #edf3ff;
   --muted: #9aabc7;
   --blue: #5d9cff;
   --green: #34d399;
   --red: #fb7185;
+  --purple: #a78bfa;
 }
-* { box-sizing: border-box; }
+
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
   font-family: Arial, sans-serif;
 }
+
 header {
   padding: 22px 16px;
   background: linear-gradient(120deg,#152849,#241a46);
   border-bottom: 1px solid var(--border);
 }
-header h1 { margin: 0 0 8px; font-size: 25px; }
-header p { color: var(--muted); margin: 0; }
-main { max-width: 1200px; margin: auto; padding: 16px; }
+
+header h1 {
+  margin: 0 0 8px;
+  font-size: 25px;
+}
+
+header p {
+  color: var(--muted);
+  margin: 0;
+}
+
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 16px;
+}
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
   gap: 12px;
 }
+
 .card {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 18px;
   margin-bottom: 14px;
 }
-.label { color: var(--muted); font-size: 13px; }
-.value { font-size: 23px; font-weight: bold; margin-top: 10px; }
-h2 { font-size: 19px; margin: 8px 0 16px; }
+
+.label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.value {
+  font-size: 23px;
+  font-weight: bold;
+  margin-top: 10px;
+  transition: color .25s;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 8px 0 16px;
+}
+
+.live {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #243047;
+  color: var(--muted);
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.live.connected {
+  background: #123d32;
+  color: var(--green);
+}
+
+.live.disconnected {
+  background: #48232e;
+  color: var(--red);
+}
+
 button, select, input {
   background: #1b2942;
   color: white;
@@ -54,27 +111,82 @@ button, select, input {
   padding: 11px;
   font-size: 14px;
 }
-button { cursor: pointer; }
-button:focus-visible, input:focus-visible,
-select:focus-visible { outline: 2px solid var(--blue); }
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--blue);
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 14px;
 }
-.controls input { flex: 1; min-width: 150px; }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; }
+
+.controls input {
+  flex: 1;
+  min-width: 130px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
 th, td {
   text-align: left;
   padding: 13px 10px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
-th { color: var(--muted); font-size: 13px; }
-.positive { color: var(--green); }
-.negative { color: var(--red); }
+
+th {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.positive {
+  color: var(--green);
+}
+
+.negative {
+  color: var(--red);
+}
+
+.flash-up {
+  animation: flashGreen .8s;
+}
+
+.flash-down {
+  animation: flashRed .8s;
+}
+
+@keyframes flashGreen {
+  0% { background: #176044; }
+  100% { background: transparent; }
+}
+
+@keyframes flashRed {
+  0% { background: #69263b; }
+  100% { background: transparent; }
+}
+
+.status {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 .badge {
   display: inline-block;
   background: #263958;
@@ -83,8 +195,23 @@ th { color: var(--muted); font-size: 13px; }
   padding: 6px 9px;
   font-size: 12px;
 }
-.status { color: var(--muted); font-size: 13px; }
-.note { color: var(--muted); line-height: 1.6; }
+
+.note {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.chart-container {
+  height: 260px;
+  width: 100%;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 footer {
   text-align: center;
   padding: 20px;
@@ -93,147 +220,306 @@ footer {
 }
 </style>
 </head>
+
 <body>
 
 <header>
   <h1>⚡ AI Trading Terminal</h1>
-  <p>Binance Market Intelligence Dashboard</p>
+  <p>Binance Live Market Intelligence</p>
+  <br>
+  <span id="live-status" class="live">● CONNECTING</span>
 </header>
 
 <main>
 
 <section class="grid">
+
   <div class="card">
     <div class="label">BTC / USDT</div>
     <div class="value" id="btc">Loading...</div>
+    <div class="label" id="btc-change">--</div>
   </div>
+
   <div class="card">
     <div class="label">ETH / USDT</div>
     <div class="value" id="eth">Loading...</div>
+    <div class="label" id="eth-change">--</div>
   </div>
+
   <div class="card">
     <div class="label">SOL / USDT</div>
     <div class="value" id="sol">Loading...</div>
+    <div class="label" id="sol-change">--</div>
   </div>
+
   <div class="card">
-    <div class="label">Market Status</div>
-    <div class="value" id="market-status">Connecting</div>
+    <div class="label">Market Connection</div>
+    <div class="value" id="connection">Connecting</div>
+    <div class="label" id="last-update">Waiting for data</div>
   </div>
+
 </section>
 
 <section class="card">
-  <h2>📊 Live Market Overview</h2>
+
+  <h2>📈 Live Price Chart</h2>
+
   <div class="controls">
-    <input id="search" placeholder="Search coin (BTC, ETH...)" aria-label="Search coin">
-    <select id="sort" aria-label="Sort coins">
-      <option value="volume">Highest volume</option>
-      <option value="gainers">Top gainers</option>
-      <option value="losers">Top losers</option>
+    <select id="chart-symbol" aria-label="Chart symbol">
+      <option value="BTCUSDT">BTC / USDT</option>
+      <option value="ETHUSDT">ETH / USDT</option>
+      <option value="SOLUSDT">SOL / USDT</option>
     </select>
-    <button id="refresh" type="button">↻ Refresh</button>
+
+    <select id="chart-interval" aria-label="Chart interval">
+      <option value="1m">1 minute</option>
+      <option value="5m">5 minutes</option>
+      <option value="15m" selected>15 minutes</option>
+      <option value="1h">1 hour</option>
+    </select>
+
+    <button id="chart-refresh" type="button">
+      Refresh Chart
+    </button>
   </div>
-  <p class="status" id="status" role="status">Connecting to Binance...</p>
+
+  <div class="chart-container">
+    <canvas id="price-chart"></canvas>
+  </div>
+
+  <p class="status" id="chart-status">
+    Loading historical candles...
+  </p>
+
+</section>
+
+<section class="card">
+
+  <h2>📊 Live Market Overview</h2>
+
+  <div class="controls">
+    <input
+      id="search"
+      placeholder="Search coin..."
+      aria-label="Search coin"
+    >
+
+    <select id="sort" aria-label="Sort market">
+      <option value="volume">Highest Volume</option>
+      <option value="gainers">Top Gainers</option>
+      <option value="losers">Top Losers</option>
+    </select>
+
+    <button id="refresh" type="button">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <p id="market-status" class="status">
+    Loading market data...
+  </p>
+
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
           <th>Symbol</th>
-          <th>Price (USDT)</th>
+          <th>Price</th>
           <th>24h Change</th>
-          <th>24h Volume (USDT)</th>
+          <th>24h Volume</th>
         </tr>
       </thead>
+
       <tbody id="market-body">
-        <tr><td colspan="4">Loading market data...</td></tr>
+        <tr>
+          <td colspan="4">Loading...</td>
+        </tr>
       </tbody>
     </table>
   </div>
+
 </section>
 
 <section class="grid">
+
   <div class="card">
     <h2>🟢 Long Signals</h2>
-    <span class="badge">Coming next</span>
+    <span class="badge">Scanner integration next</span>
     <p class="note">
-      This section will display signals from our
-      private Python scanner.
+      Signals from our private Python scanner
+      will appear here.
     </p>
   </div>
+
   <div class="card">
     <h2>🔴 Short Signals</h2>
-    <span class="badge">Coming next</span>
+    <span class="badge">Scanner integration next</span>
     <p class="note">
-      Futures availability and risk checks
-      will be required before live trading.
+      Technical short scenarios.
+      No Futures orders are executed.
     </p>
   </div>
+
   <div class="card">
     <h2>🤖 AI Assistant</h2>
     <span class="badge">Not connected</span>
     <p class="note">
-      Future integration with Grok or another
-      AI model.
+      Future integration with Grok
+      or another AI model.
     </p>
   </div>
+
 </section>
 
 <section class="card">
   <h2>🛡️ Trading Safety</h2>
   <p class="note">
-    Market data only. No Binance account connection,
-    no trading permissions and no automatic orders.
-    Prices are indicative and may be delayed.
+    Public Binance Spot market data only.
+    No account connection or trading permissions.
+    Live quotes may be delayed or interrupted.
+    Signals are not financial advice.
   </p>
 </section>
 
 </main>
 
 <footer>
-  AI Trading Terminal V1 | Public Binance Spot Data
+  AI Trading Terminal V2 | Binance Live Market Data
 </footer>
 
 <script>
-const API = "https://data-api.binance.vision";
-const REFRESH_MS = 60000;
+"use strict";
 
-let marketData = [];
-let loading = false;
-let lastUpdate = null;
+const API = "https://data-api.binance.vision";
+const WS_URL =
+  "wss://data-stream.binance.vision:443/ws/!miniTicker@arr";
 
 const $ = id => document.getElementById(id);
 
-function money(value) {
+const market = new Map();
+const previousPrices = new Map();
+
+let socket = null;
+let reconnectTimer = null;
+let reconnectDelay = 2000;
+let lastMessageTime = 0;
+let lastSnapshotTime = 0;
+let chartData = [];
+let chartLoading = false;
+let marketLoading = false;
+let renderPending = false;
+
+function formatPrice(value) {
   const n = Number(value);
+
   if (!Number.isFinite(n)) return "N/A";
+
   return n.toLocaleString("en-US", {
+    minimumFractionDigits: 0,
     maximumFractionDigits: n < 1 ? 8 : 4
   });
 }
 
-function volume(value) {
+function formatVolume(value) {
   const n = Number(value);
+
   if (!Number.isFinite(n)) return "N/A";
+
   if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
   if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
-  return money(n);
+  if (n >= 1e3) return (n / 1e3).toFixed(2) + "K";
+
+  return formatPrice(n);
 }
 
-function render() {
+function percentage(current, open) {
+  const c = Number(current);
+  const o = Number(open);
+
+  if (!Number.isFinite(c) ||
+      !Number.isFinite(o) ||
+      o <= 0) {
+    return 0;
+  }
+
+  return (c - o) / o * 100;
+}
+
+function setConnection(state, text) {
+  const badge = $("live-status");
+
+  badge.className = "live " + state;
+  badge.textContent = text;
+
+  $("connection").textContent =
+    state === "connected" ? "LIVE" : "Offline";
+}
+
+function updateCard(symbol, id) {
+  const coin = market.get(symbol);
+
+  if (!coin) return;
+
+  const priceElement = $(id);
+  const changeElement = $(id + "-change");
+
+  const current = Number(coin.lastPrice);
+  const previous = previousPrices.get(symbol);
+
+  if (Number.isFinite(previous) &&
+      previous !== current) {
+    priceElement.classList.remove(
+      "flash-up", "flash-down"
+    );
+
+    void priceElement.offsetWidth;
+
+    priceElement.classList.add(
+      current > previous ? "flash-up" : "flash-down"
+    );
+  }
+
+  priceElement.textContent = "$" + formatPrice(current);
+
+  const change = Number(coin.priceChangePercent);
+
+  changeElement.textContent =
+    (change >= 0 ? "+" : "") +
+    change.toFixed(2) + "% (24h)";
+
+  changeElement.className =
+    "label " + (change >= 0 ? "positive" : "negative");
+
+  previousPrices.set(symbol, current);
+}
+
+function updateCards() {
+  updateCard("BTCUSDT", "btc");
+  updateCard("ETHUSDT", "eth");
+  updateCard("SOLUSDT", "sol");
+}
+
+function renderMarket() {
   const query = $("search").value.trim().toUpperCase();
   const sort = $("sort").value;
 
-  let rows = marketData.filter(x =>
-    x.symbol.includes(query)
-  );
+  const coins = Array.from(market.values())
+    .filter(x =>
+      x.symbol.endsWith("USDT") &&
+      x.symbol.includes(query) &&
+      Number(x.lastPrice) > 0
+    );
 
-  rows.sort((a,b) => {
-    if (sort === "gainers")
+  coins.sort((a,b) => {
+    if (sort === "gainers") {
       return Number(b.priceChangePercent) -
              Number(a.priceChangePercent);
+    }
 
-    if (sort === "losers")
+    if (sort === "losers") {
       return Number(a.priceChangePercent) -
              Number(b.priceChangePercent);
+    }
 
     return Number(b.quoteVolume) -
            Number(a.quoteVolume);
@@ -242,117 +528,367 @@ function render() {
   const tbody = $("market-body");
   tbody.replaceChildren();
 
-  if (!rows.length) {
+  if (!coins.length) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
+
     td.colSpan = 4;
     td.textContent = "No matching coins.";
+
     tr.appendChild(td);
     tbody.appendChild(tr);
     return;
   }
 
-  rows.slice(0,50).forEach(coin => {
+  for (const coin of coins.slice(0,50)) {
     const tr = document.createElement("tr");
+    const price = Number(coin.lastPrice);
     const change = Number(coin.priceChangePercent);
+    const previous = previousPrices.get(coin.symbol);
 
-    const cells = [
+    const values = [
       coin.symbol,
-      money(coin.lastPrice),
-      (change >= 0 ? "+" : "") + change.toFixed(2) + "%",
-      volume(coin.quoteVolume)
+      formatPrice(price),
+      (change >= 0 ? "+" : "") +
+        change.toFixed(2) + "%",
+      formatVolume(coin.quoteVolume)
     ];
 
-    cells.forEach((text,index) => {
+    values.forEach((value,index) => {
       const td = document.createElement("td");
-      td.textContent = text;
+      td.textContent = value;
 
       if (index === 2) {
-        td.className = change >= 0
-          ? "positive" : "negative";
+        td.className =
+          change >= 0 ? "positive" : "negative";
+      }
+
+      if (index === 1 &&
+          Number.isFinite(previous) &&
+          previous !== price) {
+        td.className =
+          price > previous ? "flash-up" : "flash-down";
       }
 
       tr.appendChild(td);
     });
 
     tbody.appendChild(tr);
-  });
-}
-
-function updateCards() {
-  for (const symbol of ["BTCUSDT","ETHUSDT","SOLUSDT"]) {
-    const coin = marketData.find(x => x.symbol === symbol);
-    const id = symbol.slice(0,-4).toLowerCase();
-    $(id).textContent = coin
-      ? "$" + money(coin.lastPrice)
-      : "N/A";
+    previousPrices.set(coin.symbol, price);
   }
 }
 
-async function loadMarket() {
-  if (loading) return;
-  loading = true;
-  $("refresh").disabled = true;
-  $("status").textContent = "Updating market data...";
+function scheduleRender() {
+  if (renderPending) return;
+
+  renderPending = true;
+
+  setTimeout(() => {
+    renderPending = false;
+    updateCards();
+    renderMarket();
+  }, 400);
+}
+
+async function loadSnapshot() {
+  if (marketLoading) return;
+
+  marketLoading = true;
 
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
-
-    let response;
-    try {
-      response = await fetch(
-        API + "/api/v3/ticker/24hr",
-        { signal: controller.signal, cache: "no-store" }
-      );
-    } finally {
-      clearTimeout(timer);
-    }
+    const response = await fetch(
+      API + "/api/v3/ticker/24hr",
+      { cache: "no-store" }
+    );
 
     if (!response.ok) {
       throw new Error("HTTP " + response.status);
     }
 
     const data = await response.json();
+
     if (!Array.isArray(data)) {
-      throw new Error("Unexpected API response");
+      throw new Error("Invalid market response");
     }
 
-    marketData = data.filter(x =>
-      x.symbol.endsWith("USDT") &&
-      Number.isFinite(Number(x.lastPrice)) &&
-      Number(x.lastPrice) > 0 &&
-      Number.isFinite(Number(x.quoteVolume))
-    );
+    for (const coin of data) {
+      if (
+        typeof coin.symbol === "string" &&
+        coin.symbol.endsWith("USDT") &&
+        Number(coin.lastPrice) > 0
+      ) {
+        market.set(coin.symbol, {
+          symbol: coin.symbol,
+          lastPrice: Number(coin.lastPrice),
+          priceChangePercent:
+            Number(coin.priceChangePercent),
+          quoteVolume: Number(coin.quoteVolume)
+        });
+      }
+    }
 
-    lastUpdate = new Date();
-    $("market-status").textContent = "Connected";
-    $("status").textContent =
-      "Last update: " + lastUpdate.toLocaleTimeString() +
-      " | Refresh every 60 seconds";
+    lastSnapshotTime = Date.now();
 
-    updateCards();
-    render();
+    $("market-status").textContent =
+      "Market snapshot loaded. Waiting for live updates.";
+
+    scheduleRender();
 
   } catch (error) {
-    $("market-status").textContent = "Unavailable";
-    $("status").textContent =
-      "Binance data unavailable: " + error.message +
-      ". " + (lastUpdate
-        ? "Showing last successful snapshot."
-        : "No market data loaded.");
+    $("market-status").textContent =
+      "Snapshot unavailable: " + error.message;
   } finally {
-    loading = false;
-    $("refresh").disabled = false;
+    marketLoading = false;
   }
 }
 
-$("search").addEventListener("input", render);
-$("sort").addEventListener("change", render);
-$("refresh").addEventListener("click", loadMarket);
+function connectWebSocket() {
+  if (socket &&
+      (socket.readyState === WebSocket.OPEN ||
+       socket.readyState === WebSocket.CONNECTING)) {
+    return;
+  }
 
-loadMarket();
-setInterval(loadMarket, REFRESH_MS);
+  setConnection("", "● CONNECTING");
+
+  socket = new WebSocket(WS_URL);
+
+  socket.onopen = () => {
+    reconnectDelay = 2000;
+    lastMessageTime = Date.now();
+
+    setConnection("connected", "● LIVE");
+
+    $("market-status").textContent =
+      "Binance WebSocket connected.";
+  };
+
+  socket.onmessage = event => {
+    let updates;
+
+    try {
+      updates = JSON.parse(event.data);
+    } catch {
+      return;
+    }
+
+    if (!Array.isArray(updates)) return;
+
+    lastMessageTime = Date.now();
+
+    for (const item of updates) {
+      if (
+        !item.s ||
+        !item.s.endsWith("USDT") ||
+        !Number.isFinite(Number(item.c)) ||
+        Number(item.c) <= 0
+      ) {
+        continue;
+      }
+
+      const current = market.get(item.s) || {};
+
+      market.set(item.s, {
+        symbol: item.s,
+        lastPrice: Number(item.c),
+        priceChangePercent: percentage(item.c, item.o),
+        quoteVolume: Number(item.q) || 0
+      });
+    }
+
+    $("last-update").textContent =
+      "Last tick: " + new Date().toLocaleTimeString();
+
+    $("market-status").textContent =
+      "Live Binance Spot data | WebSocket active";
+
+    scheduleRender();
+  };
+
+  socket.onerror = () => {
+    setConnection("disconnected", "● CONNECTION ERROR");
+  };
+
+  socket.onclose = () => {
+    setConnection("disconnected", "● RECONNECTING");
+
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      connectWebSocket();
+    }, reconnectDelay);
+
+    reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+  };
+}
+
+async function loadChart() {
+  if (chartLoading) return;
+
+  chartLoading = true;
+
+  const symbol = $("chart-symbol").value;
+  const interval = $("chart-interval").value;
+
+  $("chart-status").textContent =
+    "Loading " + symbol + " chart...";
+
+  try {
+    const params = new URLSearchParams({
+      symbol,
+      interval,
+      limit: "100"
+    });
+
+    const response = await fetch(
+      API + "/api/v3/klines?" + params,
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data) || data.length < 2) {
+      throw new Error("Insufficient chart data");
+    }
+
+    chartData = data.map(c => Number(c[4]))
+      .filter(Number.isFinite);
+
+    drawChart();
+
+    $("chart-status").textContent =
+      symbol + " | " + interval +
+      " | Historical closing prices";
+
+  } catch (error) {
+    $("chart-status").textContent =
+      "Chart unavailable: " + error.message;
+  } finally {
+    chartLoading = false;
+  }
+}
+
+function drawChart() {
+  const canvas = $("price-chart");
+  const context = canvas.getContext("2d");
+
+  const rect = canvas.getBoundingClientRect();
+  const width = Math.max(1, rect.width);
+  const height = Math.max(1, rect.height);
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+
+  context.setTransform(dpr,0,0,dpr,0,0);
+  context.clearRect(0,0,width,height);
+
+  if (chartData.length < 2) return;
+
+  const padding = 24;
+  const min = Math.min(...chartData);
+  const max = Math.max(...chartData);
+  const range = max - min || 1;
+
+  const plotWidth = width - padding * 2;
+  const plotHeight = height - padding * 2;
+
+  context.strokeStyle = "#263957";
+  context.lineWidth = 1;
+
+  for (let i = 0; i <= 4; i++) {
+    const y = padding + plotHeight * i / 4;
+
+    context.beginPath();
+    context.moveTo(padding,y);
+    context.lineTo(width-padding,y);
+    context.stroke();
+  }
+
+  const rising =
+    chartData[chartData.length-1] >= chartData[0];
+
+  context.strokeStyle = rising ? "#34d399" : "#fb7185";
+  context.lineWidth = 2;
+  context.beginPath();
+
+  chartData.forEach((price,index) => {
+    const x = padding +
+      index / (chartData.length-1) * plotWidth;
+
+    const y = padding +
+      (max-price) / range * plotHeight;
+
+    if (index === 0) context.moveTo(x,y);
+    else context.lineTo(x,y);
+  });
+
+  context.stroke();
+
+  context.fillStyle = "#9aabc7";
+  context.font = "12px Arial";
+
+  context.fillText(
+    formatPrice(max),
+    padding,
+    15
+  );
+
+  context.fillText(
+    formatPrice(min),
+    padding,
+    height-5
+  );
+}
+
+$("search").addEventListener("input", renderMarket);
+$("sort").addEventListener("change", renderMarket);
+
+$("refresh").addEventListener("click", async () => {
+  await loadSnapshot();
+});
+
+$("chart-refresh").addEventListener("click", loadChart);
+$("chart-symbol").addEventListener("change", loadChart);
+$("chart-interval").addEventListener("change", loadChart);
+
+window.addEventListener("resize", drawChart);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+      connectWebSocket();
+    }
+  }
+});
+
+setInterval(() => {
+  if (
+    socket &&
+    socket.readyState === WebSocket.OPEN &&
+    Date.now() - lastMessageTime > 30000
+  ) {
+    socket.close();
+  }
+}, 10000);
+
+setInterval(() => {
+  if (Date.now() - lastSnapshotTime > 300000) {
+    loadSnapshot();
+  }
+}, 60000);
+
+setInterval(loadChart, 60000);
+
+loadSnapshot();
+loadChart();
+connectWebSocket();
 </script>
 
 </body>
