@@ -1,13 +1,14 @@
 {
   "version": 1,
-  "updated_at": "2026-12-22T03:52:27+00:00",
+  "updated_at": "2026-12-22T04:44:48+00:00",
   "source": "Binance Spot historical candles",
   "simulated": true,
   "trading_enabled": false,
-  "new_records": 4,
+  "new_records": 0,
   "total_records": 20,
   "status_counts": {
-    "ACTIVE": 4,
+    "ACTIVE": 3,
+    "TP1 HIT": 1,
     "STOP HIT": 10,
     "TP2 HIT": 5,
     "EXPIRED": 1
@@ -26,13 +27,13 @@
       "created_at": "2026-12-21T13:49:12+00:00",
       "created_ms": 1797860952000,
       "expires_ms": 1799070552000,
-      "checked_until_ms": 1797911460000,
+      "checked_until_ms": 1797914580000,
       "status": "ACTIVE",
       "tp1_reached": false,
       "tp2_reached": false,
       "stop_reached": false,
       "closed_at": null,
-      "last_checked": "2026-12-22T03:52:21+00:00"
+      "last_checked": "2026-12-22T04:44:46+00:00"
     },
     {
       "id": "2026-12-21T18:17:31+00:00|SNDKBUSDT|SWING|SHORT",
@@ -47,13 +48,13 @@
       "created_at": "2026-12-21T18:17:31+00:00",
       "created_ms": 1797877051000,
       "expires_ms": 1799086651000,
-      "checked_until_ms": 1797911460000,
+      "checked_until_ms": 1797914580000,
       "status": "ACTIVE",
       "tp1_reached": false,
       "tp2_reached": false,
       "stop_reached": false,
       "closed_at": null,
-      "last_checked": "2026-12-22T03:52:23+00:00"
+      "last_checked": "2026-12-22T04:44:47+00:00"
     },
     {
       "id": "2026-12-21T18:17:31+00:00|DOGEUSDT|SWING|SHORT",
@@ -68,13 +69,13 @@
       "created_at": "2026-12-21T18:17:31+00:00",
       "created_ms": 1797877051000,
       "expires_ms": 1799086651000,
-      "checked_until_ms": 1797911460000,
+      "checked_until_ms": 1797914580000,
       "status": "ACTIVE",
       "tp1_reached": false,
       "tp2_reached": false,
       "stop_reached": false,
       "closed_at": null,
-      "last_checked": "2026-12-22T03:52:24+00:00"
+      "last_checked": "2026-12-22T04:44:48+00:00"
     },
     {
       "id": "2026-12-22T00:50:41+00:00|PAXGUSDT|SWING|SHORT",
@@ -89,13 +90,13 @@
       "created_at": "2026-12-22T00:50:41+00:00",
       "created_ms": 1797900641000,
       "expires_ms": 1799110241000,
-      "checked_until_ms": 1797911460000,
-      "status": "ACTIVE",
-      "tp1_reached": false,
+      "checked_until_ms": 1797914580000,
+      "status": "TP1 HIT",
+      "tp1_reached": true,
       "tp2_reached": false,
       "stop_reached": false,
       "closed_at": null,
-      "last_checked": "2026-12-22T03:52:26+00:00"
+      "last_checked": "2026-12-22T04:44:48+00:00"
     },
     {
       "id": "2026-12-22T00:50:41+00:00|SUIUSDT|SCALPING|SHORT",
