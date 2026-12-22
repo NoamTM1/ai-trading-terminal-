@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Trading Terminal V3</title>
+<title>AI Trading Terminal V4</title>
 
 <style>
 :root {
   color-scheme: dark;
   --bg: #080d19;
   --panel: #121b2e;
+  --panel2: #172238;
   --border: #293854;
   --text: #edf3ff;
   --muted: #9aabc7;
@@ -17,6 +18,7 @@
   --green: #34d399;
   --red: #fb7185;
   --purple: #a78bfa;
+  --yellow: #fbbf24;
 }
 
 * { box-sizing: border-box; }
@@ -29,13 +31,20 @@ body {
 }
 
 header {
-  padding: 22px 16px;
+  padding: 24px 16px;
   background: linear-gradient(120deg,#152849,#241a46);
   border-bottom: 1px solid var(--border);
 }
 
-header h1 { margin: 0 0 8px; font-size: 25px; }
-header p { color: var(--muted); margin: 0; }
+header h1 {
+  margin: 0 0 8px;
+  font-size: 25px;
+}
+
+header p {
+  margin: 0;
+  color: var(--muted);
+}
 
 main {
   max-width: 1200px;
@@ -45,7 +54,7 @@ main {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 12px;
 }
 
@@ -55,17 +64,29 @@ main {
   border-radius: 16px;
   padding: 18px;
   margin-bottom: 14px;
+  min-width: 0;
 }
 
-.label { color: var(--muted); font-size: 13px; }
+.label {
+  color: var(--muted);
+  font-size: 13px;
+}
 
 .value {
-  font-size: 23px;
+  font-size: clamp(17px,4vw,25px);
   font-weight: bold;
   margin-top: 10px;
+  overflow-wrap: anywhere;
 }
 
-h2 { font-size: 19px; margin: 8px 0 16px; }
+h2 {
+  font-size: 19px;
+  margin: 8px 0 16px;
+}
+
+.positive { color: var(--green); }
+.negative { color: var(--red); }
+.warning { color: var(--yellow); }
 
 .live, .badge {
   display: inline-block;
@@ -87,9 +108,6 @@ h2 { font-size: 19px; margin: 8px 0 16px; }
   color: var(--red);
 }
 
-.positive { color: var(--green); }
-.negative { color: var(--red); }
-
 button, select, input {
   background: #1b2942;
   color: white;
@@ -97,13 +115,14 @@ button, select, input {
   border-radius: 8px;
   padding: 11px;
   font-size: 14px;
+  max-width: 100%;
 }
 
 button { cursor: pointer; }
 
 button:focus-visible,
-input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+input:focus-visible {
   outline: 2px solid var(--blue);
 }
 
@@ -114,20 +133,10 @@ select:focus-visible {
   margin-bottom: 14px;
 }
 
-.controls input { flex: 1; min-width: 130px; }
-
-.table-wrap { overflow-x: auto; }
-
-table { width: 100%; border-collapse: collapse; }
-
-th, td {
-  text-align: left;
-  padding: 13px 10px;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
+.controls input {
+  flex: 1;
+  min-width: 130px;
 }
-
-th { color: var(--muted); font-size: 13px; }
 
 .status, .note {
   color: var(--muted);
@@ -135,16 +144,21 @@ th { color: var(--muted); font-size: 13px; }
   line-height: 1.6;
 }
 
-.signal-card {
+.signal-card, .history-card {
+  background: var(--panel2);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 15px;
   margin-bottom: 12px;
-  background: #172238;
 }
 
-.signal-card.long { border-left: 4px solid var(--green); }
-.signal-card.short { border-left: 4px solid var(--red); }
+.signal-card.long {
+  border-left: 4px solid var(--green);
+}
+
+.signal-card.short {
+  border-left: 4px solid var(--red);
+}
 
 .signal-header {
   display: flex;
@@ -154,7 +168,11 @@ th { color: var(--muted); font-size: 13px; }
   margin-bottom: 12px;
 }
 
-.signal-title { font-size: 18px; font-weight: bold; }
+.signal-title {
+  font-size: 17px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
 
 .signal-details {
   display: grid;
@@ -171,15 +189,48 @@ th { color: var(--muted); font-size: 13px; }
   overflow-wrap: anywhere;
 }
 
+.status-pill {
+  display: inline-block;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  background: #293854;
+}
+
+.status-pill.active { color: var(--yellow); }
+.status-pill.tp { color: var(--green); }
+.status-pill.stop { color: var(--red); }
+.status-pill.expired { color: var(--muted); }
+
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  text-align: left;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+th {
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .chart-container {
   height: 260px;
   width: 100%;
 }
 
 canvas {
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
 }
 
 .flash-up { animation: flashGreen .8s; }
@@ -201,6 +252,12 @@ footer {
   color: var(--muted);
   font-size: 12px;
 }
+
+@media (min-width: 850px) {
+  .grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+}
 </style>
 </head>
 
@@ -208,7 +265,7 @@ footer {
 
 <header>
   <h1>⚡ AI Trading Terminal</h1>
-  <p>Binance Live Market Intelligence</p>
+  <p>Binance Live Market & Signal Intelligence</p>
   <br>
   <span id="live-status" class="live">● CONNECTING</span>
 </header>
@@ -241,39 +298,41 @@ footer {
   </div>
 </section>
 
-<section class="grid">
-  <div class="card">
-    <div class="label">Coins Scanned</div>
-    <div class="value" id="coins-scanned">--</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Total Signals</div>
-    <div class="value" id="total-signals">--</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Long Signals</div>
-    <div class="value positive" id="long-count">--</div>
-  </div>
-
-  <div class="card">
-    <div class="label">Short Signals</div>
-    <div class="value negative" id="short-count">--</div>
-  </div>
-</section>
-
 <section class="card">
   <h2>🎯 Smart Trading Signals</h2>
 
+  <div class="grid">
+    <div>
+      <div class="label">Coins Scanned</div>
+      <div class="value" id="coins-scanned">--</div>
+    </div>
+
+    <div>
+      <div class="label">Total Signals</div>
+      <div class="value" id="total-signals">--</div>
+    </div>
+
+    <div>
+      <div class="label">Long Signals</div>
+      <div class="value positive" id="long-count">--</div>
+    </div>
+
+    <div>
+      <div class="label">Short Signals</div>
+      <div class="value negative" id="short-count">--</div>
+    </div>
+  </div>
+
+  <br>
+
   <div class="controls">
-    <select id="signal-direction">
+    <select id="signal-direction" aria-label="Signal direction">
       <option value="ALL">All Directions</option>
       <option value="LONG">Long</option>
       <option value="SHORT">Short</option>
     </select>
 
-    <select id="signal-strategy">
+    <select id="signal-strategy" aria-label="Signal strategy">
       <option value="ALL">All Strategies</option>
       <option value="SCALPING">Scalping</option>
       <option value="DAY TRADING">Day Trading</option>
@@ -286,23 +345,108 @@ footer {
   </div>
 
   <p class="status" id="signals-status">
-    Loading scanner signals...
+    Loading signals...
   </p>
 
   <div id="signals-container"></div>
 </section>
 
 <section class="card">
+  <h2>📊 Simulation Performance</h2>
+
+  <p class="note">
+    Historical price-touch tracking.
+    These are not executed trades or verified profits.
+  </p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Total Records</div>
+      <div class="value" id="perf-total">--</div>
+    </div>
+
+    <div class="card">
+      <div class="label">Active</div>
+      <div class="value warning" id="perf-active">--</div>
+    </div>
+
+    <div class="card">
+      <div class="label">TP2 Hit</div>
+      <div class="value positive" id="perf-tp2">--</div>
+    </div>
+
+    <div class="card">
+      <div class="label">Stop Hit</div>
+      <div class="value negative" id="perf-stop">--</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">TP1 Reached</div>
+      <div class="value positive" id="perf-tp1">--</div>
+    </div>
+
+    <div class="card">
+      <div class="label">Expired</div>
+      <div class="value" id="perf-expired">--</div>
+    </div>
+
+    <div class="card">
+      <div class="label">Tracking Mode</div>
+      <div class="value">SIMULATION</div>
+    </div>
+
+    <div class="card">
+      <div class="label">Real Trading</div>
+      <div class="value negative">OFF</div>
+    </div>
+  </div>
+
+  <p id="performance-status" class="status">
+    Loading performance...
+  </p>
+</section>
+
+<section class="card">
+  <h2>📋 Signal History</h2>
+
+  <div class="controls">
+    <select id="history-status" aria-label="History status">
+      <option value="ALL">All Statuses</option>
+      <option value="ACTIVE">Active</option>
+      <option value="TP1 HIT">TP1 Hit</option>
+      <option value="TP2 HIT">TP2 Hit</option>
+      <option value="STOP HIT">Stop Hit</option>
+      <option value="EXPIRED">Expired</option>
+    </select>
+
+    <select id="history-strategy" aria-label="History strategy">
+      <option value="ALL">All Strategies</option>
+      <option value="SCALPING">Scalping</option>
+      <option value="DAY TRADING">Day Trading</option>
+      <option value="SWING">Swing</option>
+    </select>
+
+    <button id="history-refresh" type="button">
+      ↻ Refresh History
+    </button>
+  </div>
+
+  <div id="history-container"></div>
+</section>
+
+<section class="card">
   <h2>📈 Price Chart</h2>
 
   <div class="controls">
-    <select id="chart-symbol">
+    <select id="chart-symbol" aria-label="Chart symbol">
       <option value="BTCUSDT">BTC / USDT</option>
       <option value="ETHUSDT">ETH / USDT</option>
       <option value="SOLUSDT">SOL / USDT</option>
     </select>
 
-    <select id="chart-interval">
+    <select id="chart-interval" aria-label="Chart interval">
       <option value="1m">1 minute</option>
       <option value="5m">5 minutes</option>
       <option value="15m" selected>15 minutes</option>
@@ -310,7 +454,7 @@ footer {
     </select>
 
     <button id="chart-refresh" type="button">
-      Refresh Chart
+      ↻ Refresh Chart
     </button>
   </div>
 
@@ -318,18 +462,17 @@ footer {
     <canvas id="price-chart"></canvas>
   </div>
 
-  <p class="status" id="chart-status">
-    Loading chart...
-  </p>
+  <p class="status" id="chart-status">Loading chart...</p>
 </section>
 
 <section class="card">
   <h2>📊 Live Market Overview</h2>
 
   <div class="controls">
-    <input id="search" placeholder="Search coin...">
+    <input id="search" placeholder="Search coin..."
+           aria-label="Search coin">
 
-    <select id="sort">
+    <select id="sort" aria-label="Sort market">
       <option value="volume">Highest Volume</option>
       <option value="gainers">Top Gainers</option>
       <option value="losers">Top Losers</option>
@@ -338,7 +481,9 @@ footer {
     <button id="refresh" type="button">↻ Refresh</button>
   </div>
 
-  <p id="market-status" class="status">Loading market...</p>
+  <p id="market-status" class="status">
+    Loading market...
+  </p>
 
   <div class="table-wrap">
     <table>
@@ -362,7 +507,7 @@ footer {
   <span class="badge">Coming next</span>
   <p class="note">
     Future integration with Grok or another AI model.
-    The AI will analyze scanner data and explain market conditions.
+    The AI will analyze scanner data and simulation results.
   </p>
 </section>
 
@@ -371,17 +516,17 @@ footer {
   <p class="note">
     Public Binance Spot market data only.
     No real orders are executed.
-    Signal scores are technical rule scores,
-    not predicted success probabilities.
+    Scores are technical rule scores, not success probabilities.
     Entry and target levels are hypothetical.
-    Fees and slippage are excluded.
+    Simulation tracking does not establish actual fills.
+    Fees and slippage are not included.
   </p>
 </section>
 
 </main>
 
 <footer>
-  AI Trading Terminal V3 | Binance Market Data
+  AI Trading Terminal V4 | Research & Simulation
 </footer>
 
 <script>
@@ -397,45 +542,52 @@ const market = new Map();
 const previousPrices = new Map();
 
 let signals = [];
+let records = [];
 let socket = null;
 let reconnectTimer = null;
 let reconnectDelay = 2000;
 let lastMessageTime = 0;
-let chartData = [];
-let chartLoading = false;
-let marketLoading = false;
 let renderPending = false;
-let chartRequest = 0;
+let marketLoading = false;
+let chartData = [];
+let chartSequence = 0;
 
 function formatPrice(value) {
-  const n = Number(value);
+  if (value === null || value === undefined || value === "") {
+    return "N/A";
+  }
 
+  const n = Number(value);
   if (!Number.isFinite(n)) return "N/A";
 
   return n.toLocaleString("en-US", {
-    maximumFractionDigits: n < 1 ? 8 : 4
+    maximumFractionDigits: n < 1 ? 8 : 8
   });
 }
 
 function formatVolume(value) {
   const n = Number(value);
-
   if (!Number.isFinite(n)) return "N/A";
+
   if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
   if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
   if (n >= 1e3) return (n / 1e3).toFixed(2) + "K";
+
   return formatPrice(n);
 }
 
-function percentage(current, open) {
-  const c = Number(current);
-  const o = Number(open);
-  return o > 0 ? (c - o) / o * 100 : 0;
+function formatDate(value) {
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ? "Unknown"
+    : date.toLocaleString();
 }
 
 function setConnection(state, text) {
   $("live-status").className = "live " + state;
   $("live-status").textContent = text;
+
   $("connection").textContent =
     state === "connected" ? "LIVE" : "Offline";
 }
@@ -449,8 +601,9 @@ function updateCard(symbol, id) {
   const previous = previousPrices.get(symbol);
 
   if (Number.isFinite(previous) && previous !== price) {
-    element.classList.remove("flash-up","flash-down");
+    element.classList.remove("flash-up", "flash-down");
     void element.offsetWidth;
+
     element.classList.add(
       price > previous ? "flash-up" : "flash-down"
     );
@@ -472,9 +625,9 @@ function updateCard(symbol, id) {
 }
 
 function updateCards() {
-  updateCard("BTCUSDT","btc");
-  updateCard("ETHUSDT","eth");
-  updateCard("SOLUSDT","sol");
+  updateCard("BTCUSDT", "btc");
+  updateCard("ETHUSDT", "eth");
+  updateCard("SOLUSDT", "sol");
 }
 
 function renderMarket() {
@@ -488,13 +641,15 @@ function renderMarket() {
   );
 
   coins.sort((a,b) => {
-    if (sort === "gainers")
+    if (sort === "gainers") {
       return Number(b.priceChangePercent) -
              Number(a.priceChangePercent);
+    }
 
-    if (sort === "losers")
+    if (sort === "losers") {
       return Number(a.priceChangePercent) -
              Number(b.priceChangePercent);
+    }
 
     return Number(b.quoteVolume) -
            Number(a.quoteVolume);
@@ -520,12 +675,16 @@ function renderMarket() {
       const td = document.createElement("td");
       td.textContent = value;
 
-      if (index === 2)
-        td.className = change >= 0 ? "positive" : "negative";
+      if (index === 2) {
+        td.className =
+          change >= 0 ? "positive" : "negative";
+      }
 
-      if (index === 1 &&
-          Number.isFinite(previous) &&
-          previous !== price) {
+      if (
+        index === 1 &&
+        Number.isFinite(previous) &&
+        previous !== price
+      ) {
         td.className =
           price > previous ? "flash-up" : "flash-down";
       }
@@ -540,8 +699,10 @@ function renderMarket() {
   if (!coins.length) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
+
     td.colSpan = 4;
     td.textContent = "No matching coins.";
+
     tr.appendChild(td);
     tbody.appendChild(tr);
   }
@@ -569,16 +730,22 @@ async function loadSnapshot() {
       { cache: "no-store" }
     );
 
-    if (!response.ok)
+    if (!response.ok) {
       throw new Error("HTTP " + response.status);
+    }
 
     const data = await response.json();
 
-    if (!Array.isArray(data))
+    if (!Array.isArray(data)) {
       throw new Error("Invalid response");
+    }
 
     for (const coin of data) {
-      if (coin.symbol?.endsWith("USDT")) {
+      if (
+        typeof coin.symbol === "string" &&
+        coin.symbol.endsWith("USDT") &&
+        Number(coin.lastPrice) > 0
+      ) {
         market.set(coin.symbol, {
           symbol: coin.symbol,
           lastPrice: Number(coin.lastPrice),
@@ -601,9 +768,13 @@ async function loadSnapshot() {
 }
 
 function connectWebSocket() {
-  if (socket &&
-      (socket.readyState === WebSocket.OPEN ||
-       socket.readyState === WebSocket.CONNECTING)) return;
+  if (
+    socket &&
+    (
+      socket.readyState === WebSocket.OPEN ||
+      socket.readyState === WebSocket.CONNECTING
+    )
+  ) return;
 
   setConnection("", "● CONNECTING");
 
@@ -612,7 +783,7 @@ function connectWebSocket() {
   socket.onopen = () => {
     reconnectDelay = 2000;
     lastMessageTime = Date.now();
-    setConnection("connected","● LIVE");
+    setConnection("connected", "● LIVE");
   };
 
   socket.onmessage = event => {
@@ -629,15 +800,23 @@ function connectWebSocket() {
     lastMessageTime = Date.now();
 
     for (const item of updates) {
-      if (!item.s?.endsWith("USDT")) continue;
+      if (
+        typeof item.s !== "string" ||
+        !item.s.endsWith("USDT")
+      ) continue;
 
       const price = Number(item.c);
-      if (!Number.isFinite(price) || price <= 0) continue;
+      const open = Number(item.o);
+
+      if (!Number.isFinite(price) || price <= 0) {
+        continue;
+      }
 
       market.set(item.s, {
         symbol: item.s,
         lastPrice: price,
-        priceChangePercent: percentage(item.c,item.o),
+        priceChangePercent:
+          open > 0 ? (price - open) / open * 100 : 0,
         quoteVolume: Number(item.q) || 0
       });
     }
@@ -652,11 +831,11 @@ function connectWebSocket() {
   };
 
   socket.onerror = () => {
-    setConnection("disconnected","● CONNECTION ERROR");
+    setConnection("disconnected", "● CONNECTION ERROR");
   };
 
   socket.onclose = () => {
-    setConnection("disconnected","● RECONNECTING");
+    setConnection("disconnected", "● RECONNECTING");
 
     clearTimeout(reconnectTimer);
 
@@ -732,11 +911,12 @@ function renderSignals() {
     addDetail(details,"Take Profit 1",formatPrice(s.take_profit_1));
     addDetail(details,"Take Profit 2",formatPrice(s.take_profit_2));
     addDetail(details,"Risk / Reward","1:2 / 1:3");
-    addDetail(details,"RSI",Number(s.rsi).toFixed(1));
+    addDetail(details,"RSI",formatPrice(s.rsi));
     addDetail(details,"ATR",s.atr_percent + "%");
     addDetail(details,"Volume",s.volume_ratio + "x");
 
     const live = market.get(s.symbol);
+
     addDetail(
       details,
       "Current Spot Price",
@@ -749,21 +929,21 @@ function renderSignals() {
 }
 
 async function loadSignals() {
-  $("signals-status").textContent = "Updating signals...";
-
   try {
     const response = await fetch(
       "./signals.json?t=" + Date.now(),
       { cache: "no-store" }
     );
 
-    if (!response.ok)
+    if (!response.ok) {
       throw new Error("HTTP " + response.status);
+    }
 
     const data = await response.json();
 
-    if (!Array.isArray(data.signals))
+    if (!Array.isArray(data.signals)) {
       throw new Error("Invalid signals file");
+    }
 
     signals = data.signals.filter(s =>
       ["LONG","SHORT"].includes(s.direction) &&
@@ -780,24 +960,21 @@ async function loadSignals() {
     $("short-count").textContent =
       signals.filter(s => s.direction === "SHORT").length;
 
-    const updated = new Date(data.updated_at);
-    const ageMinutes = (Date.now() - updated.getTime()) / 60000;
+    const age =
+      (Date.now() - Date.parse(data.updated_at)) / 60000;
 
-    let freshness = "Fresh scan";
-
-    if (!Number.isFinite(ageMinutes) || ageMinutes < -5) {
-      freshness = "Timestamp needs checking";
-    } else if (ageMinutes > 30) {
-      freshness = "STALE DATA";
-    }
+    const freshness =
+      !Number.isFinite(age) || age < -5
+        ? "Timestamp needs checking"
+        : age > 30
+          ? "STALE DATA"
+          : "Fresh scan";
 
     $("signals-status").textContent =
       "Last scan: " +
-      (Number.isNaN(updated.getTime())
-        ? "Unknown"
-        : updated.toLocaleString()) +
+      formatDate(data.updated_at) +
       " | " + freshness +
-      " | Technical research only";
+      " | Research only";
 
     renderSignals();
 
@@ -807,11 +984,149 @@ async function loadSignals() {
   }
 }
 
-async function loadChart() {
-  const requestId = ++chartRequest;
+function statusClass(status) {
+  if (status === "STOP HIT") return "stop";
+  if (status === "TP1 HIT" || status === "TP2 HIT") return "tp";
+  if (status === "EXPIRED") return "expired";
+  return "active";
+}
 
-  if (chartLoading) return;
-  chartLoading = true;
+function renderHistory() {
+  const status = $("history-status").value;
+  const strategy = $("history-strategy").value;
+
+  const filtered = records.filter(r =>
+    (status === "ALL" || r.status === status) &&
+    (strategy === "ALL" || r.strategy === strategy)
+  );
+
+  filtered.sort((a,b) =>
+    Number(b.created_ms) - Number(a.created_ms)
+  );
+
+  const container = $("history-container");
+  container.replaceChildren();
+
+  if (!filtered.length) {
+    const p = document.createElement("p");
+    p.className = "note";
+    p.textContent = "No records match these filters.";
+    container.appendChild(p);
+    return;
+  }
+
+  for (const r of filtered.slice(0,100)) {
+    const card = document.createElement("article");
+    card.className = "history-card";
+
+    const header = document.createElement("div");
+    header.className = "signal-header";
+
+    const title = document.createElement("div");
+    title.className = "signal-title";
+
+    title.textContent =
+      (r.direction === "LONG" ? "🟢 " : "🔴 ") +
+      r.symbol + " | " + r.direction;
+
+    const pill = document.createElement("span");
+    pill.className =
+      "status-pill " + statusClass(r.status);
+
+    pill.textContent = r.status;
+
+    header.append(title,pill);
+    card.appendChild(header);
+
+    const details = document.createElement("div");
+    details.className = "signal-details";
+
+    addDetail(details,"Strategy",r.strategy);
+    addDetail(details,"Created",formatDate(r.created_at));
+    addDetail(details,"Entry",formatPrice(r.entry));
+    addDetail(details,"Stop Loss",formatPrice(r.stop_loss));
+    addDetail(details,"TP1",formatPrice(r.take_profit_1));
+    addDetail(details,"TP2",formatPrice(r.take_profit_2));
+    addDetail(details,"TP1 Reached",r.tp1_reached ? "Yes" : "No");
+    addDetail(details,"TP2 Reached",r.tp2_reached ? "Yes" : "No");
+
+    card.appendChild(details);
+    container.appendChild(card);
+  }
+
+  if (filtered.length > 100) {
+    const p = document.createElement("p");
+    p.className = "note";
+    p.textContent =
+      "Showing the latest 100 of " +
+      filtered.length + " matching records.";
+    container.appendChild(p);
+  }
+}
+
+async function loadPerformance() {
+  try {
+    const response = await fetch(
+      "./performance.json?t=" + Date.now(),
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.records)) {
+      throw new Error("Invalid performance file");
+    }
+
+    records = data.records.filter(r =>
+      typeof r.symbol === "string" &&
+      typeof r.status === "string"
+    );
+
+    const count = status =>
+      records.filter(r => r.status === status).length;
+
+    $("perf-total").textContent = records.length;
+
+    $("perf-active").textContent =
+      count("ACTIVE") + count("TP1 HIT");
+
+    $("perf-tp2").textContent = count("TP2 HIT");
+    $("perf-stop").textContent = count("STOP HIT");
+    $("perf-expired").textContent = count("EXPIRED");
+
+    $("perf-tp1").textContent =
+      records.filter(r => r.tp1_reached === true).length;
+
+    const age =
+      (Date.now() - Date.parse(data.updated_at)) / 60000;
+
+    const freshness =
+      !Number.isFinite(age) || age < -5
+        ? "Timestamp needs checking"
+        : age > 45
+          ? "STALE TRACKING DATA"
+          : "Tracking updated";
+
+    $("performance-status").textContent =
+      "Last update: " +
+      formatDate(data.updated_at) +
+      " | " + freshness +
+      " | Simulation only";
+
+    renderHistory();
+
+  } catch (error) {
+    $("performance-status").textContent =
+      "Performance unavailable: " + error.message;
+  }
+}
+
+async function loadChart() {
+  const sequence = ++chartSequence;
 
   const symbol = $("chart-symbol").value;
   const interval = $("chart-interval").value;
@@ -830,15 +1145,17 @@ async function loadChart() {
       { cache: "no-store" }
     );
 
-    if (!response.ok)
+    if (!response.ok) {
       throw new Error("HTTP " + response.status);
+    }
 
     const data = await response.json();
 
-    if (!Array.isArray(data) || data.length < 2)
+    if (!Array.isArray(data) || data.length < 2) {
       throw new Error("Insufficient data");
+    }
 
-    if (requestId !== chartRequest) return;
+    if (sequence !== chartSequence) return;
 
     chartData = data.map(c => Number(c[4]))
       .filter(Number.isFinite);
@@ -846,13 +1163,14 @@ async function loadChart() {
     drawChart();
 
     $("chart-status").textContent =
-      symbol + " | " + interval + " closing prices";
+      symbol + " | " + interval +
+      " | Historical closing prices";
 
   } catch (error) {
-    $("chart-status").textContent =
-      "Chart unavailable: " + error.message;
-  } finally {
-    chartLoading = false;
+    if (sequence === chartSequence) {
+      $("chart-status").textContent =
+        "Chart unavailable: " + error.message;
+    }
   }
 }
 
@@ -883,6 +1201,7 @@ function drawChart() {
 
   for (let i = 0; i <= 4; i++) {
     const y = pad + (height-2*pad)*i/4;
+
     ctx.beginPath();
     ctx.moveTo(pad,y);
     ctx.lineTo(width-pad,y);
@@ -890,15 +1209,19 @@ function drawChart() {
   }
 
   ctx.strokeStyle =
-    chartData.at(-1) >= chartData[0]
-      ? "#34d399" : "#fb7185";
+    chartData[chartData.length-1] >= chartData[0]
+      ? "#34d399"
+      : "#fb7185";
 
   ctx.lineWidth = 2;
   ctx.beginPath();
 
   chartData.forEach((price,i) => {
-    const x = pad + i/(chartData.length-1)*(width-2*pad);
-    const y = pad + (max-price)/range*(height-2*pad);
+    const x =
+      pad + i/(chartData.length-1)*(width-2*pad);
+
+    const y =
+      pad + (max-price)/range*(height-2*pad);
 
     if (i === 0) ctx.moveTo(x,y);
     else ctx.lineTo(x,y);
@@ -908,6 +1231,7 @@ function drawChart() {
 
   ctx.fillStyle = "#9aabc7";
   ctx.font = "12px Arial";
+
   ctx.fillText(formatPrice(max),pad,15);
   ctx.fillText(formatPrice(min),pad,height-5);
 }
@@ -920,6 +1244,10 @@ $("signal-direction").addEventListener("change",renderSignals);
 $("signal-strategy").addEventListener("change",renderSignals);
 $("signals-refresh").addEventListener("click",loadSignals);
 
+$("history-status").addEventListener("change",renderHistory);
+$("history-strategy").addEventListener("change",renderHistory);
+$("history-refresh").addEventListener("click",loadPerformance);
+
 $("chart-refresh").addEventListener("click",loadChart);
 $("chart-symbol").addEventListener("change",loadChart);
 $("chart-interval").addEventListener("change",loadChart);
@@ -928,27 +1256,33 @@ window.addEventListener("resize",drawChart);
 
 document.addEventListener("visibilitychange",() => {
   if (!document.hidden) {
-    if (!socket || socket.readyState !== WebSocket.OPEN)
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
       connectWebSocket();
+    }
 
     loadSignals();
+    loadPerformance();
   }
 });
 
 setInterval(() => {
-  if (socket &&
-      socket.readyState === WebSocket.OPEN &&
-      Date.now() - lastMessageTime > 30000) {
+  if (
+    socket &&
+    socket.readyState === WebSocket.OPEN &&
+    Date.now() - lastMessageTime > 30000
+  ) {
     socket.close();
   }
 },10000);
 
 setInterval(loadSnapshot,300000);
 setInterval(loadSignals,60000);
+setInterval(loadPerformance,60000);
 setInterval(loadChart,60000);
 
 loadSnapshot();
 loadSignals();
+loadPerformance();
 loadChart();
 connectWebSocket();
 </script>
